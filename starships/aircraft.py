@@ -1,113 +1,173 @@
 import pygame
-import sys
 
-WHITE = (255, 255, 255)
-SILVER = (210, 215, 220)
-DARK_GRAY = (80, 90, 100)
-RED_ACCENT = (220, 50, 50)
-COCKPIT_BLUE = (40, 120, 180)
-OUTLINE = (30, 30, 30)
+# Sötét lopakodó (RAM) színpaletta és utánégető színek
+STEALTH_DARK = (52, 56, 62)
+STEALTH_MID = (68, 73, 81)
+STEALTH_LIGHT = (88, 94, 104)
+CANOPY_GOLD_TINT = (36, 48, 62)
+NOZZLE_OUTER = (42, 45, 50)
+NOZZLE_INNER = (110, 75, 35)
+AFTERBURNER_ORANGE = (255, 145, 30)
+AFTERBURNER_CORE = (255, 240, 170)
+OUTLINE = (22, 24, 28)
 
 
-def draw_aircraft(screen, x, y):
+def draw_aircraft(surface, x, y):
+    """
+    Felülnézetes F-35 jellegű vadászgépet rajzol poligonokból az (x, y) pont köré.
+    - Orr: felfelé (-y)
+    - Hajtómű: lefelé (+y)
+    """
 
-    left_tailplane = [
-        (x - 85, y - 6),
-        (x - 115, y - 38),
-        (x - 130, y - 38),
-        (x - 105, y - 6),
+    # 1. Utánégető lángcsóva (lefelé, +y irányba)
+    flame_outer = [
+        (x - 14, y + 84),
+        (x - 18, y + 112),
+        (x, y + 132),
+        (x + 18, y + 112),
+        (x + 14, y + 84),
     ]
-    pygame.draw.polygon(screen, WHITE, left_tailplane)
-    pygame.draw.polygon(screen, OUTLINE, left_tailplane, 2)
+    pygame.draw.polygon(surface, AFTERBURNER_ORANGE, flame_outer)
 
-    right_tailplane = [
-        (x - 85, y + 6),
-        (x - 115, y + 38),
-        (x - 130, y + 38),
-        (x - 105, y + 6),
+    flame_core = [
+        (x - 8, y + 84),
+        (x - 9, y + 102),
+        (x, y + 116),
+        (x + 9, y + 102),
+        (x + 8, y + 84),
     ]
-    pygame.draw.polygon(screen, WHITE, right_tailplane)
-    pygame.draw.polygon(screen, OUTLINE, right_tailplane, 2)
+    pygame.draw.polygon(surface, AFTERBURNER_CORE, flame_core)
 
+    # 2. Főszárnyak (trapéz/delta jellegű lopakodó szárnyak, balra és jobbra)
     left_wing = [
-        (x + 25, y - 12),
-        (x - 35, y - 115),
-        (x - 65, y - 115),
-        (x - 20, y - 12),
+        (x - 18, y - 35),
+        (x - 118, y + 32),
+        (x - 116, y + 48),
+        (x - 38, y + 54),
+        (x - 20, y + 28),
     ]
-    pygame.draw.polygon(screen, WHITE, left_wing)
-    pygame.draw.polygon(screen, OUTLINE, left_wing, 2)
+    pygame.draw.polygon(surface, STEALTH_MID, left_wing)
+    pygame.draw.polygon(surface, OUTLINE, left_wing, 2)
 
     right_wing = [
-        (x + 25, y + 12),
-        (x - 35, y + 115),
-        (x - 65, y + 115),
-        (x - 20, y + 12),
+        (x + 18, y - 35),
+        (x + 118, y + 32),
+        (x + 116, y + 48),
+        (x + 38, y + 54),
+        (x + 20, y + 28),
     ]
-    pygame.draw.polygon(screen, WHITE, right_wing)
-    pygame.draw.polygon(screen, OUTLINE, right_wing, 2)
+    pygame.draw.polygon(surface, STEALTH_MID, right_wing)
+    pygame.draw.polygon(surface, OUTLINE, right_wing, 2)
 
-
-    left_wingtip = [
-        (x - 35, y - 115),
-        (x - 45, y - 115),
-        (x - 41, y - 98),
-        (x - 32, y - 98),
+    # Szárnyak belső panelei (finom kontraszt a lopakodó borításhoz)
+    left_wing_panel = [
+        (x - 24, y - 22),
+        (x - 96, y + 31),
+        (x - 42, y + 44),
+        (x - 22, y + 18),
     ]
-    pygame.draw.polygon(screen, RED_ACCENT, left_wingtip)
-    pygame.draw.polygon(screen, OUTLINE, left_wingtip, 2)
+    pygame.draw.polygon(surface, STEALTH_LIGHT, left_wing_panel)
+    pygame.draw.polygon(surface, OUTLINE, left_wing_panel, 1)
 
-    right_wingtip = [
-        (x - 35, y + 115),
-        (x - 45, y + 115),
-        (x - 41, y + 98),
-        (x - 32, y + 98),
+    right_wing_panel = [
+        (x + 24, y - 22),
+        (x + 96, y + 31),
+        (x + 42, y + 44),
+        (x + 22, y + 18),
     ]
-    pygame.draw.polygon(screen, RED_ACCENT, right_wingtip)
-    pygame.draw.polygon(screen, OUTLINE, right_wingtip, 2)
+    pygame.draw.polygon(surface, STEALTH_LIGHT, right_wing_panel)
+    pygame.draw.polygon(surface, OUTLINE, right_wing_panel, 1)
 
-    # 3. Törzs (orr jobbra, farok balra)
+    # 3. Vízszintes vezérsíkok (stabilizátorok a farokrésznél, lejjebb)
+    left_tailplane = [
+        (x - 20, y + 42),
+        (x - 68, y + 76),
+        (x - 66, y + 88),
+        (x - 20, y + 86),
+    ]
+    pygame.draw.polygon(surface, STEALTH_DARK, left_tailplane)
+    pygame.draw.polygon(surface, OUTLINE, left_tailplane, 2)
+
+    right_tailplane = [
+        (x + 20, y + 42),
+        (x + 68, y + 76),
+        (x + 66, y + 88),
+        (x + 20, y + 86),
+    ]
+    pygame.draw.polygon(surface, STEALTH_DARK, right_tailplane)
+    pygame.draw.polygon(surface, OUTLINE, right_tailplane, 2)
+
+    # 4. Központi törzs (orrtól felfelé a hajtóműig lefelé)
     fuselage = [
-        (x - 122, y - 6),
-        (x - 75, y - 13),
-        (x + 65, y - 14),
-        (x + 118, y),
-        (x + 65, y + 14),
-        (x - 75, y + 13),
-        (x - 122, y + 6),
+        (x, y - 118),        # Orrcsúcs (felfelé)
+        (x - 14, y - 78),
+        (x - 24, y - 42),
+        (x - 24, y + 58),
+        (x - 18, y + 84),
+        (x + 18, y + 84),
+        (x + 24, y + 58),
+        (x + 24, y - 42),
+        (x + 14, y - 78),
     ]
-    pygame.draw.polygon(screen, SILVER, fuselage)
-    pygame.draw.polygon(screen, OUTLINE, fuselage, 2)
+    pygame.draw.polygon(surface, STEALTH_MID, fuselage)
+    pygame.draw.polygon(surface, OUTLINE, fuselage, 2)
 
-
-    vertical_fin = [
-        (x - 82, y - 4),
-        (x - 118, y - 3),
-        (x - 118, y + 3),
-        (x - 82, y + 4),
+    # Gerinc- és légbeömlő-élek (a törzs felső/középső részén)
+    spine_ridge = [
+        (x, y - 92),
+        (x - 9, y - 48),
+        (x - 9, y + 52),
+        (x + 9, y + 52),
+        (x + 9, y - 48),
     ]
-    pygame.draw.polygon(screen, RED_ACCENT, vertical_fin)
-    pygame.draw.polygon(screen, OUTLINE, vertical_fin, 2)
+    pygame.draw.polygon(surface, STEALTH_LIGHT, spine_ridge)
+    pygame.draw.polygon(surface, OUTLINE, spine_ridge, 1)
 
-
-    cockpit = [
-        (x + 25, y - 8),
-        (x + 52, y - 6),
-        (x + 68, y),
-        (x + 52, y + 6),
-        (x + 25, y + 8),
+    # 5. Függőleges vezérsíkok (szétálló iker-vezérsíkok felülnézetből)
+    left_vertical_fin = [
+        (x - 12, y + 46),
+        (x - 36, y + 74),
+        (x - 28, y + 82),
+        (x - 10, y + 64),
     ]
-    pygame.draw.polygon(screen, COCKPIT_BLUE, cockpit)
-    pygame.draw.polygon(screen, OUTLINE, cockpit, 2)
+    pygame.draw.polygon(surface, STEALTH_LIGHT, left_vertical_fin)
+    pygame.draw.polygon(surface, OUTLINE, left_vertical_fin, 2)
 
-
-    nose_cone = [
-        (x + 95, y - 7),
-        (x + 118, y),
-        (x + 95, y + 7),
+    right_vertical_fin = [
+        (x + 12, y + 46),
+        (x + 36, y + 74),
+        (x + 28, y + 82),
+        (x + 10, y + 64),
     ]
-    pygame.draw.polygon(screen, DARK_GRAY, nose_cone)
-    pygame.draw.polygon(screen, OUTLINE, nose_cone, 2)
+    pygame.draw.polygon(surface, STEALTH_LIGHT, right_vertical_fin)
+    pygame.draw.polygon(surface, OUTLINE, right_vertical_fin, 2)
 
+    # 6. Hajtómű fúvóka (alul, +y irányban)
+    nozzle_ring = [
+        (x - 16, y + 72),
+        (x - 13, y + 88),
+        (x + 13, y + 88),
+        (x + 16, y + 72),
+    ]
+    pygame.draw.polygon(surface, NOZZLE_OUTER, nozzle_ring)
+    pygame.draw.polygon(surface, OUTLINE, nozzle_ring, 2)
 
-  
+    nozzle_interior = [
+        (x - 10, y + 75),
+        (x - 8, y + 85),
+        (x + 8, y + 85),
+        (x + 10, y + 75),
+    ]
+    pygame.draw.polygon(surface, NOZZLE_INNER, nozzle_interior)
+
+    # 7. Pilótafülke (kabintető az orr mögött)
+    canopy = [
+        (x, y - 78),
+        (x - 7, y - 56),
+        (x - 6, y - 34),
+        (x, y - 28),
+        (x + 6, y - 34),
+        (x + 7, y - 56),
+    ]
+    pygame.draw.polygon(surface, CANOPY_GOLD_TINT, canopy)
+    pygame.draw.polygon(surface, OUTLINE, canopy, 2)
