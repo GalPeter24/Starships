@@ -1,5 +1,6 @@
 import pygame
 
+
 # Sötét lopakodó (RAM) színpaletta és utánégető színek
 STEALTH_DARK = (52, 56, 62)
 STEALTH_MID = (68, 73, 81)
@@ -171,3 +172,18 @@ def draw_aircraft(surface, x, y):
     ]
     pygame.draw.polygon(surface, CANOPY_GOLD_TINT, canopy)
     pygame.draw.polygon(surface, OUTLINE, canopy, 2)
+
+SHOOTS=[]
+def add_shoot(x, y):
+    w, h = 10, 20
+    SHOOTS.append((x - w // 2, y - 125, w, h))
+
+
+def draw_shoots(surface, speed=3):
+    updated = []
+    for sh_x, sh_y, sh_w, sh_h in SHOOTS:
+        new_y = sh_y - speed
+        if new_y + sh_h > 0:
+            pygame.draw.ellipse(surface, "blue", (sh_x, new_y, sh_w, sh_h))
+            updated.append((sh_x, new_y, sh_w, sh_h))
+    SHOOTS[:] = updated
