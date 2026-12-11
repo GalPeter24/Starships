@@ -1,6 +1,6 @@
 import sys
 import pygame
-import aircraft
+import assets
 import menu
 
 pygame.init()
@@ -15,7 +15,8 @@ pygame.display.set_caption("STARSHIPS")
 clock = pygame.time.Clock()
 
 running = True
-game_state = True  # true vagy "menu"
+game_state = True  
+generate_enemies=True
 
 aircraft_x = WIDTH // 2
 aircraft_y = HEIGHT // 2
@@ -44,15 +45,22 @@ while running:
         if (keys[pygame.K_DOWN] or keys[pygame.K_s]) and aircraft_y < HEIGHT - 140:
             aircraft_y += 5
         if keys[pygame.K_SPACE] and shoot_cooldown == 0:
-            aircraft.add_shoot(aircraft_x, aircraft_y)
+            assets.add_shoot(aircraft_x, aircraft_y)
             shoot_cooldown = 15
 
         if shoot_cooldown > 0:
             shoot_cooldown -= 1
 
         screen.fill("pink")
-        aircraft.draw_aircraft(screen, aircraft_x, aircraft_y)
-        aircraft.draw_shoots(screen)
+        assets.draw_aircraft(screen, aircraft_x, aircraft_y)
+
+        if generate_enemies:
+            assets.generate_enemiess(10,WIDTH,HEIGHT)
+            generate_enemies=False
+
+        assets.draw_ufo(screen)
+
+        assets.draw_shoots(screen)
     elif game_state == "menu":
         screen.fill("pink")
         menu.draw_menu(screen, WIDTH, HEIGHT)
